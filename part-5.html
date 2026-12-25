@@ -865,7 +865,7 @@ let SEA='autumn',flk=0,snowF=0,petF=0,sMan=0;const season=n=>{if(n==SEA)return;S
 let moonV=0,shootT=0,sst5=[],flock=null,duck=1;
 const more5=add=>{if(cam.x>560||hypot(cam.x-KX_,cam.z-KZ_)>120||cam.z>-70)return;const C=cos(cam.yaw),S_=sin(cam.yaw),near=inC(cam.x,cam.z)&&cam.x<KX_+2.5,L=lk5(),day=(lkB||lkA).s!='skN';
  if(snowF>0&&!near)for(let i=0;i<150*snowF;i++){const a=(i*.618+.03*sin(T*.4+i))%1,d=1.4+(i*.377%1)*15,u=(a-.5)*(3+d*1.7),y=6-((i*.29+T*(.10+(i%5)*.018))%1)*6.6,x=cam.x+S_*d+C*u+.3*sin(T*.8+i),z=cam.z-C*d+S_*u;if(inC(x,z)&&y<2.6)continue;add({t:X.snw,soft:1,lit:0,x,y:cam.y-1.6+y,z,w:.05+.03*(i%3),h:.05+.03*(i%3),ry:-cam.yaw,c:[1,1,1,.95]})}
- if(sMan)add({t:X.sman,x:KX_+5.6,y:gy(KX_+5.6,KZ_-3.1)-.05,z:KZ_-3.1,w:.95,h:1.35,ry:-cam.yaw,n:[0,.4,.8]});
+ if(sMan)add({t:X.sman,x:KX_+5.6,y:gy(KX_+5.6,KZ_-4.7)-.08,z:KZ_-4.7,w:.95,h:1.35,ry:-cam.yaw,n:[0,.4,.8]});
  // birds: far away over the water, and two ducks who live here
  if(flock){const f=flock;for(let i=0;i<9;i++){const r=(i+1)>>1,m=i%2?1:-1,x=f.x+f.vx*(T-f.t)-r*1.5*Math.sign(f.vx||1)*abs(f.dx||1),z=f.z+f.vz*(T-f.t)+m*r*1.3,y=f.y+(f.vy||0)*(T-f.t)+.2*sin(T*2+i)-r*.12;add({t:sin(T*7+i*1.3)>0?X.brd1:X.brd2,x,y,z,w:1.15,h:.7,ry:-cam.yaw,n:[0,.5,.6],c:day?[1,1,1,1]:[.5,.55,.7,1]})}}
  if(duck&&SEA!='winter')for(let i=0;i<4;i++){const a=T*.035+i*.35,x=DE+13+sin(a)*7+(i%2)*.8,z=KZ_+6.5+cos(a*1.3)*3.6+i*.5,f=cos(a)*(cos(cam.yaw)>0?1:-1);add({t:X.duk,x,y:WY-.02+.012*sin(T*2+i),z,w:i>1?.30:.52,h:i>1?.24:.42,ry:-cam.yaw,flip:(cos(a)*C-sin(a*1.3)*1.3*S_*.5)<0,n:[0,.5,.7]});const q=.5+.1*sin(T*3+i);add({t:X.ring,soft:1,lit:0,P:[[x-q,WY+.02,z+q*.6],[x+q,WY+.02,z+q*.6],[x+q,WY+.02,z-q*.6],[x-q,WY+.02,z-q*.6]],c:[1,1,1,.35]})}
