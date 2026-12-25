@@ -52,7 +52,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408
 <script>
 {
 /* Every part of the story, in order. The build script fills this list: to add a part, add it there. */
-const PARTS=[{"file": "part-1.html", "name": "The experiment", "line": "The lab, the masked man and the last throw."}, {"file": "part-2.html", "name": "The tunnels", "line": "Run, jump, hide and hold your breath."}, {"file": "part-3.html", "name": "The quiet twin", "line": "A warm morning, and the past in gold."}, {"file": "part-4.html", "name": "The open door", "line": "A short walk to buy candles before the storm."}];
+const PARTS=[{"file": "part-1.html", "name": "The experiment", "line": "The lab, the masked man and the last throw."}, {"file": "part-2.html", "name": "The tunnels", "line": "Run, jump, hide and hold your breath."}, {"file": "part-3.html", "name": "The quiet twin", "line": "A warm morning, and the past in gold."}, {"file": "part-4.html", "name": "The open door", "line": "A short walk to buy candles before the storm."}, {"file": "part-5.html", "name": "The old man and the pond", "line": "Someone finds Steve in the rain."}];
 const $=i=>document.getElementById(i),W=['one','two','three','four','five','six','seven','eight','nine','ten'];
 let saved=0;try{saved=Math.min(+localStorage.getItem('cube-part')||0,PARTS.length-1)}catch(e){}
 let cur=-1,fr=null,ready=0,waiting=0,playing=0;
@@ -68,7 +68,7 @@ for(const t of['','rotateY(90deg)','rotateY(180deg)','rotateY(270deg)','rotateX(
 
 /* ---- menu ---- */
 const draw=()=>{$('list').replaceChildren(...PARTS.map((p,i)=>{const l=document.createElement('li'),b=document.createElement('button'),n=document.createElement('i'),s=document.createElement('span'),t=document.createElement('small');n.textContent=i+1;s.textContent=p.name;t.textContent=p.line;s.append(t);b.append(n,s);b.className=i==saved?'now':'';b.onclick=()=>start(i);l.append(b);return l}));
-  const l=document.createElement('li');l.className='next';l.textContent='More of part '+W[PARTS.length-1]+' is being folded.';$('list').append(l);
+  const l=document.createElement('li');l.className='next';l.textContent='Part '+W[PARTS.length]+' is being folded.';$('list').append(l);
   const on=playing;$('cont').hidden=!(on||saved>0);$('cont').textContent=on?'Resume':'Continue part '+W[saved];$('play').textContent=on||saved>0?'Start over':'Play';$('play').className=on||saved>0?'go two':'go'};
 const full=()=>{const d=document.documentElement;if(document.fullscreenElement)return;try{const r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?.();Promise.resolve(r).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}};
 const tell=m=>fr?.contentWindow?.postMessage('cube:'+m,'*');
