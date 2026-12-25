@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Cube full story</title>
+<meta name="claude:search" content="The Cube full story is a papercut story game with every part in one place. A scientist saves a strange living cube from a masked man and runs through black tunnels, then a warm morning begins with Steve, his mother and his silent twin brother Brian. Each part plays straight into the next, with a menu to continue or pick a part.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050408">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Londrina+Solid:wght@400;900&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#f3e6cd;--red:#c8433a;--hot:#e8935a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#050408;color:var(--paper);font:17px/1.4 Andika,"Trebuchet MS",sans-serif;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}[hidden]{display:none!important}
+button:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408}
+</style></head><body>
+<div id="stage"></div>
+
+<style>
+#menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) calc(28px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));background:radial-gradient(circle at 27% 50%,#3a2c2a 0,#1a1419 34%,#07060a 68%);transition:opacity .7s}
+#menu.off{opacity:0;pointer-events:none}
+#art{display:grid;place-items:center;height:min(80vh,86vw);perspective:1100px}
+#cube{--s:min(40vh,34vw);position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:turn 26s linear infinite}
+#cube div{position:absolute;inset:0;transform-style:preserve-3d}
+#cube canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto;backface-visibility:hidden}
+#cube .g{animation:pulse 4.6s ease-in-out infinite;filter:drop-shadow(0 0 7px #fff8)}
+@keyframes turn{from{transform:rotateX(-21deg) rotateY(0)}to{transform:rotateX(-21deg) rotateY(360deg)}}
+@keyframes pulse{0%,100%{opacity:.06}50%{opacity:.6}}
+#menu h1{margin:0 0 2px;font:900 clamp(54px,13vmin,120px)/.9 "Londrina Solid",Impact,sans-serif;text-shadow:0 2px 0 #cbb894,0 5px 0 #5b4a55,0 14px 22px #000}
+#go{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 20px}
+.go{background:var(--red);color:#fff4e2;font:400 25px/1 "Londrina Solid",Impact,sans-serif;padding:15px 30px 14px;min-height:54px;clip-path:polygon(2% 6%,99% 0,97% 95%,0 100%)}
+.go.two{background:#3b3440}
+#list{display:grid;gap:8px;margin:0;padding:0;list-style:none;max-width:460px}
+#list button{display:flex;gap:14px;align-items:center;width:100%;min-height:54px;padding:8px 16px;text-align:left;background:#241d25;clip-path:polygon(0 4%,99.4% 0,100% 95%,.6% 100%)}
+#list button:hover{background:#332933}#list i{flex:none;font:400 27px/1 "Londrina Solid",Impact,sans-serif;color:var(--hot);width:1.1em}
+#list small{display:block;font-size:14px;opacity:.72}#list .now{background:#3d2c2a}#list li.next{padding:10px 16px;opacity:.55;font-size:15px}
+@media(orientation:portrait){#menu{grid-template-columns:minmax(0,1fr);align-content:start;background:radial-gradient(circle at 50% 24%,#3a2c2a 0,#1a1419 30%,#07060a 60%)}#art{height:44vh}#cube{--s:min(25vh,48vw)}}
+</style>
+<main id="menu"><div id="art" aria-hidden="true"><div id="cube"></div></div>
+<div><h1>The Cube</h1><div id="go"><button class="go" id="cont" hidden></button><button class="go" id="play">Play</button></div><ol id="list"></ol></div></main>
+
+<style>
+#chap{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}#chap.on{opacity:1;pointer-events:auto}
+#chap h2{margin:0;font:900 clamp(46px,12vmin,104px)/.95 "Londrina Solid",Impact,sans-serif}#chap p{margin:0;font-size:20px;opacity:.8}
+#bar{width:min(220px,50vw);height:4px;margin-top:20px;background:#2a2430;overflow:hidden}#bar i{display:block;width:40%;height:100%;background:var(--hot);animation:run 1.3s ease-in-out infinite alternate}@keyframes run{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
+#bar.ok{opacity:0}
+#home{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(8px + env(safe-area-inset-top,0px));width:46px;height:44px;border-radius:12px;background:#1b1824aa;opacity:.5;font-size:19px}
+@media(prefers-reduced-motion:reduce){#cube{animation:none;transform:rotateX(-21deg) rotateY(-32deg)}#cube .g{animation:none;opacity:.5}}
+</style>
+<div id="chap" role="status"><p id="cn"></p><h2 id="ct"></h2><div id="bar"><i></i></div></div>
+<button id="home" aria-label="Menu" hidden>☰</button>
+
+<script>
+{
+/* Every part of the story, in order. The build script fills this list: to add a part, add it there. */
+const PARTS=[{"file": "part-1.html", "name": "The experiment", "line": "The lab, the masked man and the last throw."}, {"file": "part-2.html", "name": "The tunnels", "line": "Run, jump, hide and hold your breath."}, {"file": "part-3.html", "name": "The quiet twin", "line": "A warm morning, and the past in gold."}, {"file": "part-4.html", "name": "The open door", "line": "A short walk to buy candles before the storm."}];
+const $=i=>document.getElementById(i),W=['one','two','three','four','five','six','seven','eight','nine','ten'];
+let saved=0;try{saved=Math.min(+localStorage.getItem('cube-part')||0,PARTS.length-1)}catch(e){}
+let cur=-1,fr=null,ready=0,waiting=0,playing=0;
+
+/* ---- the cube on the menu: the same 24 x 24 pixels as in the game ---- */
+const N=24,Q=14,{abs,max,min}=Math,faceArt=glow=>{const c=document.createElement('canvas');c.width=c.height=N*Q;const x=c.getContext('2d');
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=abs(i-11.5),b=abs(j-11.5),M=max(a,b),m=min(a,b),n=((i*37+j*57+i*j*11)%7)/7;let k=n<.4?'#1b1512':n<.8?'#241c17':'#2e251e',key=0;
+    if(M>10)k=n<.5?'#30271f':'#3a2f26';if(M>10&&m>8.6||a>8.6&&b>8.6)k=n<.5?'#8a8890':'#a5a3ab';if(M>7&&M<9&&m<4)k=n<.35?'#d9813f':n<.75?'#e8935a':'#c46e30';if(M>=6&&M<9&&m>4&&m<6.1)k=n<.5?'#a85a2c':'#94491f';if(M>5.9&&M<7&&m>5.9)k='#a85a2c';if(M>5&&M<7&&m<4)k='#0d0a09';
+    if(M<5){k=n<.5?'#d8b8a4':'#c9a894';const u=i-8,v=j-8;if(u>=0&&v>=0&&u<8&&v<8&&u%3<2&&v%3<2){k='#1a1312';key=1}}
+    const X=i*Q,Y=j*Q;if(glow){x.strokeStyle='#fffdf6';x.lineWidth=1.6;x.strokeRect(X+.5,Y+.5,Q-1,Q-1);if(key){x.fillStyle='#fffdf6d0';x.fillRect(X,Y,Q,Q)}}else{x.fillStyle=k;x.fillRect(X,Y,Q,Q);x.fillStyle='#ffffff1f';x.fillRect(X,Y,Q,2);x.fillRect(X,Y,2,Q);x.fillStyle='#00000059';x.fillRect(X,Y+Q-2,Q,2);x.fillRect(X+Q-2,Y,2,Q)}}
+  if(glow)c.className='g';return c};
+for(const t of['','rotateY(90deg)','rotateY(180deg)','rotateY(270deg)','rotateX(90deg)','rotateX(-90deg)']){const d=document.createElement('div');d.style.transform=t+' translateZ(calc(var(--s)/2))';d.append(faceArt(0),faceArt(1));$('cube').append(d)}
+
+/* ---- menu ---- */
+const draw=()=>{$('list').replaceChildren(...PARTS.map((p,i)=>{const l=document.createElement('li'),b=document.createElement('button'),n=document.createElement('i'),s=document.createElement('span'),t=document.createElement('small');n.textContent=i+1;s.textContent=p.name;t.textContent=p.line;s.append(t);b.append(n,s);b.className=i==saved?'now':'';b.onclick=()=>start(i);l.append(b);return l}));
+  const l=document.createElement('li');l.className='next';l.textContent='More of part '+W[PARTS.length-1]+' is being folded.';$('list').append(l);
+  const on=playing;$('cont').hidden=!(on||saved>0);$('cont').textContent=on?'Resume':'Continue part '+W[saved];$('play').textContent=on||saved>0?'Start over':'Play';$('play').className=on||saved>0?'go two':'go'};
+const full=()=>{const d=document.documentElement;if(document.fullscreenElement)return;try{const r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?.();Promise.resolve(r).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}};
+const tell=m=>fr?.contentWindow?.postMessage('cube:'+m,'*');
+
+/* ---- one part at a time: load it behind the curtain, start it, throw the last one away ---- */
+const load=i=>{fr?.remove();ready=0;cur=i;fr=document.createElement('iframe');fr.name='cube:'+(i==PARTS.length-1?'last':'more');fr.allow='autoplay; fullscreen';fr.title=PARTS[i].name;const e=$('part-'+(i+1));
+  if(e){const b=Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));fr.srcdoc=new TextDecoder().decode(b)}else fr.src=PARTS[i].file;$('stage').append(fr)};
+const begin=()=>{if(!ready||!waiting||performance.now()<waiting)return;waiting=0;playing=1;saved=cur;try{localStorage.setItem('cube-part',cur)}catch(e){}$('bar').className='ok';tell('go');fr.contentWindow.focus();$('home').hidden=false;setTimeout(()=>$('chap').className='',350)};
+const start=i=>{full();$('home').hidden=true;$('cn').textContent='Part '+W[i];$('ct').textContent=PARTS[i].name;$('bar').className='';$('chap').className='on';$('menu').className='off';playing=0;if(cur!=i||fr?.used||!fr)setTimeout(()=>{load(i);fr.used=1},cur<0?0:700);else fr.used=1;waiting=performance.now()+2600;setTimeout(begin,2650)};
+addEventListener('message',e=>{if(e.source!==fr?.contentWindow)return;const m=e.data;
+  if(m=='cube:ready'){ready=1;begin()}
+  if(m=='cube:end'&&playing&&cur<PARTS.length-1)start(cur+1);
+  if(m=='cube:menu'){playing=0;saved=0;try{localStorage.setItem('cube-part',0)}catch(e){}menu()}});
+const menu=()=>{if(playing)tell('pause');draw();$('menu').className='';$('home').hidden=true};
+$('home').onclick=menu;$('play').onclick=()=>start(0);$('cont').onclick=()=>{if(playing){full();$('menu').className='off';$('home').hidden=false;tell('resume');fr.contentWindow.focus()}else start(saved)};
+draw();setTimeout(()=>{if(cur<0)load(saved)},400);
+window.shell={get s(){return{cur,ready,playing,saved}}};
+}
+</script></body></html>
