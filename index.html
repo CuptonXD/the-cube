@@ -34,10 +34,15 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408
 #list button:hover{background:#332933}#list i{flex:none;font:400 27px/1 "Londrina Solid",Impact,sans-serif;color:var(--hot);width:1.1em}
 #list small{display:block;font-size:14px;opacity:.72}#list .now{background:#3d2c2a}#list li.next{padding:10px 16px;opacity:.55;font-size:15px}
 @media(orientation:portrait){#menu{grid-template-columns:minmax(0,1fr);align-content:start;background:radial-gradient(circle at 50% 24%,#3a2c2a 0,#1a1419 30%,#07060a 60%)}#art{height:44vh}#cube{--s:min(25vh,48vw)}}
-#gfx{margin:18px 0 0;padding:0;border:0;max-width:460px}#gfx legend{padding:0;font:400 21px/1.2 "Londrina Solid",Impact,sans-serif;color:var(--hot)}#gfx div{display:flex;gap:8px;margin:6px 0}#gfx button{flex:1;min-height:46px;background:#241d25;clip-path:polygon(1% 5%,99% 0,98% 95%,0 100%)}#gfx [aria-pressed=true]{background:var(--red);color:#fff4e2}#gfx p{margin:0;font-size:14px;opacity:.75;min-height:2.8em}
+#top h1{white-space:nowrap}@media(orientation:landscape){#art{position:sticky;top:0;align-self:start;height:calc(100vh - 36px)!important}}
+#top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;max-width:460px}
+#set{flex:none;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 14px;background:#3b3440;font:400 20px/1 "Londrina Solid",Impact,sans-serif;clip-path:polygon(2% 6%,99% 0,97% 95%,0 100%)}#set svg{width:22px;height:22px;fill:var(--hot)}
+#gfx{color:var(--paper);background:#1d1720;border:2px solid #4a3f4c;border-radius:14px;padding:20px 22px;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 24px);overflow:auto}#gfx::backdrop{background:#050408cc}
+#gfx h2{margin:0 0 12px;font:900 34px/1 "Londrina Solid",Impact,sans-serif}#gfx div{display:flex;gap:8px}#gfx div button{flex:1;min-height:52px;background:#2c2430;border-radius:8px}#gfx [aria-pressed=true]{background:var(--red);color:#fff4e2}#gfx p{margin:12px 0 16px;font-size:16px;opacity:.85}#ok{width:100%;min-height:48px;background:#3b3440;border-radius:8px}
 </style>
 <main id="menu"><div id="art" aria-hidden="true"><div id="cube"></div></div>
-<div><h1>The Cube</h1><div id="go"><button class="go" id="cont" hidden></button><button class="go" id="play">Play</button></div><ol id="list"></ol><fieldset id="gfx"><legend>Graphics</legend><div><button data-g="auto">Auto</button><button data-g="best">Best</button><button data-g="smooth">Smooth</button></div><p role="status"></p></fieldset></div></main>
+<div><div id="top"><h1>The Cube</h1><button id="set" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h9v2H3zm15 0h3v2h-3zM14 3h2v6h-2zM3 11h3v2H3zm9 0h9v2h-9zM8 9h2v6H8zM3 17h9v2H3zm15 0h3v2h-3zM14 15h2v6h-2z"/></svg><span id="gn"></span></button></div><div id="go"><button class="go" id="cont" hidden></button><button class="go" id="play">Play</button></div><ol id="list"></ol></div></main>
+<dialog id="gfx" aria-labelledby="gt"><h2 id="gt">Graphics</h2><div><button data-g="auto">Auto</button><button data-g="best">Best</button><button data-g="smooth">Smooth</button></div><p role="status"></p><button id="ok">Done</button></dialog>
 
 <style>
 #chap{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#000;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .9s,visibility 0s .9s}#chap.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .9s}#chap:not(.on) #bar i{animation-play-state:paused}
@@ -90,8 +95,9 @@ addEventListener('message',e=>{if(e.source!==fr?.contentWindow)return;const m=e.
 const menu=()=>{if(playing)tell('pause');draw();$('menu').className='';$('home').hidden=true};
 $('home').onclick=menu;$('play').onclick=()=>start(0);$('cont').onclick=()=>{if(playing){full();$('menu').className='off';$('home').hidden=false;tell('resume');fr.contentWindow.focus()}else start(saved)};
 const TX={auto:'The game chooses for your phone.',best:'Full picture, always. For good phones.',smooth:'For slow phones. Same game, lighter picture.'};
-const gfxDraw=()=>{for(const b of $('gfx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g==gfx);$('gfx').querySelector('p').textContent=TX[gfx]};
-for(const b of $('gfx').querySelectorAll('button'))b.onclick=()=>{const was=mode();gfx=b.dataset.g;if(gfx=='auto'){weak=(navigator.deviceMemory||8)<=3;keep('cube-weak','0')}keep('cube-gfx',gfx);gfxDraw();if(mode()==was)return;if(playing)tell('gfx:'+mode());else if(cur>=0){const c=cur;load(c)}};
+const gfxDraw=()=>{for(const b of $('gfx').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g==gfx);$('gfx').querySelector('p').textContent=TX[gfx];$('gn').textContent='Graphics'};
+$('set').onclick=()=>$('gfx').showModal();$('ok').onclick=()=>$('gfx').close();$('gfx').onclick=e=>{if(e.target==$('gfx'))$('gfx').close()};
+for(const b of $('gfx').querySelectorAll('[data-g]'))b.onclick=()=>{const was=mode();gfx=b.dataset.g;if(gfx=='auto'){weak=(navigator.deviceMemory||8)<=3;keep('cube-weak','0')}keep('cube-gfx',gfx);gfxDraw();if(mode()==was)return;if(playing)tell('gfx:'+mode());else if(cur>=0){const c=cur;load(c)}};
 gfxDraw();draw();setTimeout(()=>{if(cur<0)load(saved)},400);
 window.shell={get s(){return{cur,ready,playing,saved,gfx:mode()}}};
 }
