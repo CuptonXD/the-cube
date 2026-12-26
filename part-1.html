@@ -51,6 +51,7 @@ const VIEW=(p,yaw,pitch,roll=0)=>mul(mul(mul(RZ(-roll),RX(-pitch)),RY(-yaw)),TR(
 /* ---------- WebGL ---------- */
 const cv=$('gl'), gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
 if(!gl){$('start').textContent='This phone cannot run it';throw Error('no webgl2')}
+let GQ=/:smooth/.test(window.name)?0:/:best/.test(window.name)?2:1;const LITE=!GQ,lite=(c,K)=>{const m=Math.max(c.width,c.height),k=!LITE||m<=300?1:m>700?.5:.7;if(k==1)return c;const d=document.createElement('canvas');d.width=Math.max(1,c.width*k|0);d.height=Math.max(1,c.height*k|0);const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height);return d};
 const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
   gl.bindAttribLocation(p,0,'p');gl.bindAttribLocation(p,1,'t');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
   const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k.replace('[0]','')]=gl.getUniformLocation(p,k)}return{p,u}};
@@ -93,7 +94,7 @@ void main(){
    vec2 f=smoothstep(vec2(.01),vec2(.08),min(r.xy,1.-r.xy));S=mix(1.,S,f.x*f.y);}}
   vec3 lc=lcol*flick;
   c+=al*lc*at*df*S*(1.+selfl);
-  for(int i=0;i<9;i++){vec3 l=lamp[i].xyz-w;float q2=length(l);float k=dot(N,l/max(q2,.01));c+=al*lampc[i]*lamp[i].w*(k>0.?.3+.7*k:.18)/(1.+q2*q2*.22)*smoothstep(12.,4.,q2);}
+  for(int i=0;i<9;i++){if(lamp[i].w==0.)continue;vec3 l=lamp[i].xyz-w;float q2=length(l);float k=dot(N,l/max(q2,.01));c+=al*lampc[i]*lamp[i].w*(k>0.?.3+.7*k:.18)/(1.+q2*q2*.22)*smoothstep(12.,4.,q2);}
   c=mix(c,vec3(dot(c,vec3(.3,.6,.1)))*vec3(.6,1.05,1.),past*.45);
   c=mix(c,al*1.5,min(emit,1.))+al*max(emit-1.,0.);
  }
@@ -127,7 +128,7 @@ const mesh=(nx,ny,fn)=>{const v=[],ix=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.STATIC_DRAW);return{o,n:ix.length}};
 const QUAD=mesh(1,1,(a,b)=>[a-.5,b,0]), GRID=mesh(14,5,(a,b)=>[a-.5,b,0]), RING=mesh(48,1,(a,b)=>[sin(a*2*PI),b,cos(a*2*PI)]);
 const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
-const upload=(c,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+const upload=(c,rep)=>{c=lite(c);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const m=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,m);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,m);if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,min(8,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));return t};
 const SM=1024, shTex=gl.createTexture(), shFB=gl.createFramebuffer();
@@ -618,8 +619,8 @@ $('act').addEventListener('pointerdown',e=>{e.preventDefault();$('act').setPoint
 $('ff').addEventListener('pointerdown',e=>{$('ff').setPointerCapture(e.pointerId);fast=1});for(const k of['pointerup','pointercancel','lostpointercapture'])$('ff').addEventListener(k,()=>fast=0);
 addEventListener('contextmenu',e=>e.preventDefault());
 /* joined to the other parts: the menu page starts, pauses and ends this one */
-const LINK=/^cube:/.test(window.name),LAST=window.name=='cube:last',post=m=>parent.postMessage('cube:'+m,'*');let held=0,rolling=0;
-if(LINK)addEventListener('message',e=>{if(e.source!==parent)return;if(e.data=='cube:go'){rolling=1;requestAnimationFrame(loop);$('start').onclick()}if(e.data=='cube:pause'){held=1;ac?.suspend?.()}if(e.data=='cube:resume'){held=0;ac?.resume?.()}});
+const LINK=/^cube:/.test(window.name),LAST=/^cube:last/.test(window.name),post=m=>parent.postMessage('cube:'+m,'*');let held=0,rolling=0;
+if(LINK)addEventListener('message',e=>{if(e.source!==parent)return;if(e.data=='cube:go'){rolling=1;requestAnimationFrame(loop);$('start').onclick()}if(e.data=='cube:pause'){held=1;ac?.suspend?.()}if(/^cube:gfx/.test(e.data)){GQ=/smooth/.test(e.data)?0:/best/.test(e.data)?2:1;scale=1}if(e.data=='cube:resume'){held=0;ac?.resume?.()}});
 addEventListener('pointerdown',()=>{if(!held&&ac?.state=='suspended')ac.resume()});
 const goFull=()=>{if(LINK)return;const d=document.documentElement;try{const r=d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):d.webkitRequestFullscreen?.();Promise.resolve(r).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}catch(e){}};
 const resetAll=()=>{groups.length=0;bits.length=0;tws.length=0;later.length=0;A={};scr={m:'idle',p:0,typed:''};red=0;glow=fail=spot=0;dim=1;hold=0;armY=0;armTo=0;pulse=0;want=null;shake=0;warm=1;bob=0;place()};
@@ -641,7 +642,7 @@ void main(){vec2 m=q-.5;float r2=dot(m,m);vec2 s=m*r2*.006;vec3 x=vec3(texture(a
  x+=(fract(sin(dot(q*res+T*7.,vec2(12.98,78.23)))*43758.5)-.5)*.022;o=vec4(x,1.);}`);
 let FB=null;const mkFB=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
 const makeFB=(w,h)=>{if(FB){for(const k of['a','b1','b2','c1','c2']){gl.deleteTexture(FB[k].t);gl.deleteFramebuffer(FB[k].f)}gl.deleteRenderbuffer(FB.rc);gl.deleteRenderbuffer(FB.rd);gl.deleteFramebuffer(FB.m)}
-  const m=gl.createFramebuffer(),rc=gl.createRenderbuffer(),rd=gl.createRenderbuffer(),n=min(4,gl.getParameter(gl.MAX_SAMPLES));gl.bindFramebuffer(gl.FRAMEBUFFER,m);gl.bindRenderbuffer(gl.RENDERBUFFER,rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rc);gl.bindRenderbuffer(gl.RENDERBUFFER,rd);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rd);
+  const m=gl.createFramebuffer(),rc=gl.createRenderbuffer(),rd=gl.createRenderbuffer(),n=min(LITE?2:4,gl.getParameter(gl.MAX_SAMPLES));gl.bindFramebuffer(gl.FRAMEBUFFER,m);gl.bindRenderbuffer(gl.RENDERBUFFER,rc);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rc);gl.bindRenderbuffer(gl.RENDERBUFFER,rd);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rd);
   const q=(d)=>[max(2,w/d|0),max(2,h/d|0)];FB={m,rc,rd,a:mkFB(w,h),b1:mkFB(...q(4)),b2:mkFB(...q(4)),c1:mkFB(...q(14)),c2:mkFB(...q(14))}};
 const pass=(P,to,tex,set)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:W,to?to.h:H);gl.useProgram(P.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(P.u.a,0);set&&set(P.u);bindV(QUAD);gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)};
 const finish=()=>{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.m);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,FB.a.f);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
@@ -651,7 +652,7 @@ const finish=()=>{gl.bindFramebuffer(gl.READ_FRAMEBUFFER,FB.m);gl.bindFramebuffe
 const motes=Array.from({length:26},()=>[rr(-5,5),rr(.4,3.4),rr(-4,5),rr(0,9)]);
 let W=0,H=0,scale=1;
 function frame(){
-  const dpr=min(devicePixelRatio||1,1.7)*scale,w=max(2,Math.round(innerWidth*dpr)),h=max(2,Math.round(innerHeight*dpr));if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;makeFB(W,H)}boundT=boundV=null;gl.activeTexture(gl.TEXTURE0);if(X.scrDirty){X.scrDirty=0;paintScreen()}
+  const dpr=min(devicePixelRatio||1,GQ?1.7:1.1)*scale,w=max(2,Math.round(innerWidth*dpr)),h=max(2,Math.round(innerHeight*dpr));if(w!=W||h!=H){W=cv.width=w;H=cv.height=h;makeFB(W,H)}boundT=boundV=null;gl.activeTexture(gl.TEXTURE0);if(X.scrDirty){X.scrDirty=0;paintScreen()}
   const asp=W/H,sk=shake+.0,hh=calm?0:pov?.016:.011,p=[cam.p[0]+sin(T*47)*sk*.12+(sin(T*.83)+sin(T*1.37+1)*.6)*hh,cam.p[1]+sin(T*53+1)*sk*.12+(sin(T*1.07+2)+sin(T*1.71)*.5)*hh,cam.p[2]],d=[cam.l[0]-p[0],cam.l[1]-p[1],cam.l[2]-p[2]],yaw=Math.atan2(-d[0],-d[2]),pitch=Math.atan2(d[1],hypot(d[0],d[2])),fov=2*Math.atan(Math.tan(cam.f/2)*max(1,1.35/asp));
   const V=VIEW(p,yaw,pitch,sin(T*41)*sk*.04+(calm?0:sin(T*.61)*.004)),VP=mul(PERSP(fov,asp,.06,80),V),r=[V[0],V[4],V[8]],up=[V[1],V[5],V[9]],bk=[V[2],V[6],V[10]],cm=new Float32Array([...r,0,...up,0,...bk,0,...p,1]);
   /* hands and cube in his eyes */
@@ -681,7 +682,7 @@ function frame(){
   gl.disable(gl.BLEND);gl.depthMask(true);finish()}
 
 let last=0,slow=0;
-function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){slow=raw>24?slow+1:max(0,slow-.5);if(slow>40&&scale>.5){scale=max(.5,scale*.84);slow=0}}const n=fast?5:1;for(let i=0;i<n;i++)update(dt);frame()}
+function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){slow=raw>24?slow+1:max(0,slow-.5);if(slow>40&&GQ<2){if(scale>.5){scale=max(.5,scale*.84);slow=0}else if(GQ){GQ=0;scale=.8;slow=0;if(LINK)post('weak')}}}const n=fast?5:1;for(let i=0;i<n;i++)update(dt);frame()}
 const it=build();const go=()=>{const s=performance.now();let r;do r=it.next();while(!r.done&&performance.now()-s<40);if(!r.done)return setTimeout(go,0);shot([0,2.1,5.6],[0,1.4,-3],[0,2,5.2],[0,1.4,-3],20,1);fade=.25;mode='title';$('start').disabled=false;$('start').textContent='Begin';if(LINK)post('ready');else if(!window.__hold)requestAnimationFrame(loop)};(document.fonts?.ready||Promise.resolve()).then(go,go);
 window.lab={update,frame,cam,A,get s(){return{mode,T,want,runP,p:scr.p,pulse,m:scr.m}},press(){want=1},set run(v){holdRun=v}};
 }

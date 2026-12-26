@@ -17,7 +17,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408
 
 <style>
 #menu{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) calc(28px + env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) calc(20px + env(safe-area-inset-left,0px));background:radial-gradient(circle at 27% 50%,#3a2c2a 0,#1a1419 34%,#07060a 68%);transition:opacity .7s}
-#menu.off{opacity:0;pointer-events:none}
+#menu.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}#menu.off #cube,#menu.off .g{animation-play-state:paused}
 #art{display:grid;place-items:center;height:min(80vh,86vw);perspective:1100px}
 #cube{--s:min(40vh,34vw);position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:turn 26s linear infinite}
 #cube div{position:absolute;inset:0;transform-style:preserve-3d}
@@ -34,12 +34,13 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408
 #list button:hover{background:#332933}#list i{flex:none;font:400 27px/1 "Londrina Solid",Impact,sans-serif;color:var(--hot);width:1.1em}
 #list small{display:block;font-size:14px;opacity:.72}#list .now{background:#3d2c2a}#list li.next{padding:10px 16px;opacity:.55;font-size:15px}
 @media(orientation:portrait){#menu{grid-template-columns:minmax(0,1fr);align-content:start;background:radial-gradient(circle at 50% 24%,#3a2c2a 0,#1a1419 30%,#07060a 60%)}#art{height:44vh}#cube{--s:min(25vh,48vw)}}
+#gfx{margin:18px 0 0;padding:0;border:0;max-width:460px}#gfx legend{padding:0;font:400 21px/1.2 "Londrina Solid",Impact,sans-serif;color:var(--hot)}#gfx div{display:flex;gap:8px;margin:6px 0}#gfx button{flex:1;min-height:46px;background:#241d25;clip-path:polygon(1% 5%,99% 0,98% 95%,0 100%)}#gfx [aria-pressed=true]{background:var(--red);color:#fff4e2}#gfx p{margin:0;font-size:14px;opacity:.75;min-height:2.8em}
 </style>
 <main id="menu"><div id="art" aria-hidden="true"><div id="cube"></div></div>
-<div><h1>The Cube</h1><div id="go"><button class="go" id="cont" hidden></button><button class="go" id="play">Play</button></div><ol id="list"></ol></div></main>
+<div><h1>The Cube</h1><div id="go"><button class="go" id="cont" hidden></button><button class="go" id="play">Play</button></div><ol id="list"></ol><fieldset id="gfx"><legend>Graphics</legend><div><button data-g="auto">Auto</button><button data-g="best">Best</button><button data-g="smooth">Smooth</button></div><p role="status"></p></fieldset></div></main>
 
 <style>
-#chap{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#000;opacity:0;pointer-events:none;transition:opacity .9s}#chap.on{opacity:1;pointer-events:auto}
+#chap{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#000;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .9s,visibility 0s .9s}#chap.on{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .9s}#chap:not(.on) #bar i{animation-play-state:paused}
 #chap h2{margin:0;font:900 clamp(46px,12vmin,104px)/.95 "Londrina Solid",Impact,sans-serif}#chap p{margin:0;font-size:20px;opacity:.8}
 #bar{width:min(220px,50vw);height:4px;margin-top:20px;background:#2a2430;overflow:hidden}#bar i{display:block;width:40%;height:100%;background:var(--hot);animation:run 1.3s ease-in-out infinite alternate}@keyframes run{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
 #bar.ok{opacity:0}
@@ -55,6 +56,9 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#050408
 const PARTS=[{"file": "part-1.html", "name": "The experiment", "line": "The lab, the masked man and the last throw."}, {"file": "part-2.html", "name": "The tunnels", "line": "Run, jump, hide and hold your breath."}, {"file": "part-3.html", "name": "The quiet twin", "line": "A warm morning, and the past in gold."}, {"file": "part-4.html", "name": "The open door", "line": "A short walk to buy candles before the storm."}, {"file": "part-5.html", "name": "The old man and the pond", "line": "Someone finds Steve in the rain."}];
 const $=i=>document.getElementById(i),W=['one','two','three','four','five','six','seven','eight','nine','ten'];
 let saved=0;try{saved=Math.min(+localStorage.getItem('cube-part')||0,PARTS.length-1)}catch(e){}
+/* graphics: Auto keeps the full picture and only goes light on a phone that cannot carry it */
+let gfx='auto',weak=(navigator.deviceMemory||8)<=3;try{gfx=localStorage.getItem('cube-gfx')||'auto';weak=weak||localStorage.getItem('cube-weak')=='1'}catch(e){}
+const mode=()=>gfx=='auto'&&weak?'smooth':gfx,keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let cur=-1,fr=null,ready=0,waiting=0,playing=0;
 
 /* ---- the cube on the menu: the same 24 x 24 pixels as in the game ---- */
@@ -74,17 +78,21 @@ const full=()=>{const d=document.documentElement;if(document.fullscreenElement)r
 const tell=m=>fr?.contentWindow?.postMessage('cube:'+m,'*');
 
 /* ---- one part at a time: load it behind the curtain, start it, throw the last one away ---- */
-const load=i=>{fr?.remove();ready=0;cur=i;fr=document.createElement('iframe');fr.name='cube:'+(i==PARTS.length-1?'last':'more');fr.allow='autoplay; fullscreen';fr.title=PARTS[i].name;const e=$('part-'+(i+1));
+const load=i=>{fr?.remove();ready=0;cur=i;fr=document.createElement('iframe');fr.name='cube:'+(i==PARTS.length-1?'last':'more')+':'+mode();fr.allow='autoplay; fullscreen';fr.title=PARTS[i].name;const e=$('part-'+(i+1));
   if(e){const b=Uint8Array.from(atob(e.textContent.trim()),c=>c.charCodeAt(0));fr.srcdoc=new TextDecoder().decode(b)}else fr.src=PARTS[i].file;$('stage').append(fr)};
 const begin=()=>{if(!ready||!waiting||performance.now()<waiting)return;waiting=0;playing=1;saved=cur;try{localStorage.setItem('cube-part',cur)}catch(e){}$('bar').className='ok';tell('go');fr.contentWindow.focus();$('home').hidden=false;setTimeout(()=>$('chap').className='',350)};
 const start=i=>{full();$('home').hidden=true;$('cn').textContent='Part '+W[i];$('ct').textContent=PARTS[i].name;$('bar').className='';$('chap').className='on';$('menu').className='off';playing=0;if(cur!=i||fr?.used||!fr)setTimeout(()=>{load(i);fr.used=1},cur<0?0:700);else fr.used=1;waiting=performance.now()+2600;setTimeout(begin,2650)};
 addEventListener('message',e=>{if(e.source!==fr?.contentWindow)return;const m=e.data;
   if(m=='cube:ready'){ready=1;begin()}
   if(m=='cube:end'&&playing&&cur<PARTS.length-1)start(cur+1);
+  if(m=='cube:weak'&&gfx=='auto'){weak=true;keep('cube-weak','1')}
   if(m=='cube:menu'){playing=0;saved=0;try{localStorage.setItem('cube-part',0)}catch(e){}menu()}});
 const menu=()=>{if(playing)tell('pause');draw();$('menu').className='';$('home').hidden=true};
 $('home').onclick=menu;$('play').onclick=()=>start(0);$('cont').onclick=()=>{if(playing){full();$('menu').className='off';$('home').hidden=false;tell('resume');fr.contentWindow.focus()}else start(saved)};
-draw();setTimeout(()=>{if(cur<0)load(saved)},400);
-window.shell={get s(){return{cur,ready,playing,saved}}};
+const TX={auto:'The game chooses for your phone.',best:'Full picture, always. For good phones.',smooth:'For slow phones. Same game, lighter picture.'};
+const gfxDraw=()=>{for(const b of $('gfx').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.g==gfx);$('gfx').querySelector('p').textContent=TX[gfx]};
+for(const b of $('gfx').querySelectorAll('button'))b.onclick=()=>{const was=mode();gfx=b.dataset.g;if(gfx=='auto'){weak=(navigator.deviceMemory||8)<=3;keep('cube-weak','0')}keep('cube-gfx',gfx);gfxDraw();if(mode()==was)return;if(playing)tell('gfx:'+mode());else if(cur>=0){const c=cur;load(c)}};
+gfxDraw();draw();setTimeout(()=>{if(cur<0)load(saved)},400);
+window.shell={get s(){return{cur,ready,playing,saved,gfx:mode()}}};
 }
 </script></body></html>
