@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #act{position:fixed;left:50%;bottom:calc(17% + env(safe-area-inset-bottom,0px));transform:translateX(-50%);animation:beat 1s infinite alternate}
 @keyframes beat{to{filter:brightness(1.35)}}
 #task{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));top:calc(max(10.5%,52px) + env(safe-area-inset-top,0px));max-width:min(60vw,430px);font-size:18px;padding:7px 14px 7px 12px;background:#16131cb8;border-left:4px solid #e0b04a;border-radius:3px 10px 10px 3px;pointer-events:none}
-.free #ff{display:none}.free #act,.jobb #act{left:auto;right:calc(30px + env(safe-area-inset-right,0px));bottom:calc(16% + env(safe-area-inset-bottom,0px));transform:none}
+.free #ff,.busy #ff{display:none}.free #act,.jobb #act{left:auto;right:calc(30px + env(safe-area-inset-right,0px));bottom:calc(16% + env(safe-area-inset-bottom,0px));transform:none}
 #act.fill{background:linear-gradient(90deg,#4f9d5d var(--u,0%),#c8433a var(--u,0%));animation:none}
 #stick{position:fixed;width:116px;height:116px;margin:-58px;border-radius:50%;background:#f3e6cd12;border:2px dashed #f3e6cd44;pointer-events:none}#stick i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#f3e6cd88}
 #kb{position:fixed;inset:0;pointer-events:none;overflow:hidden;--kh:clamp(30px,9.2vh,50px)}
@@ -1203,7 +1203,7 @@ function frame(){
   gl.disable(gl.BLEND);gl.depthMask(true);finish()}
 
 let last=0,slow=0;
-function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){slow=raw>24?slow+1:max(0,slow-.5);if(slow>40&&GQ<2){if(scale>.5){scale=max(.5,scale*.84);slow=0}else if(GQ){GQ=0;scale=.8;slow=0;if(LINK)post('weak')}}}const n=fast?5:1;for(let i=0;i<n;i++)update(dt);frame()}
+function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){slow=raw>24?slow+1:max(0,slow-.5);if(slow>40&&GQ<2){if(scale>.5){scale=max(.5,scale*.84);slow=0}else if(GQ){GQ=0;scale=.8;slow=0;if(LINK)post('weak')}}}const doing=ctrl||want===0||typing||running||(!$('kb').hidden&&$('kb').className=='')||document.body.classList.contains('jobb');document.body.classList.toggle('busy',!!doing);const n=fast&&!doing?5:1;for(let i=0;i<n;i++)update(dt);frame()}
 const it=build();const go=()=>{const s=performance.now();let r;do r=it.next();while(!r.done&&performance.now()-s<40);if(!r.done)return setTimeout(go,0);shot([0,2.1,5.6],[0,1.4,-3],[0,2,5.2],[0,1.4,-3],20,1);fade=.25;mode='title';$('start').disabled=false;$('start').textContent='Begin';if(LINK)post('ready');else if(!window.__hold)requestAnimationFrame(loop)};Promise.all([document.fonts?.ready,loadP()]).then(go,go);
 window.lab={update,frame,cam,A,get s(){return{mode,T,want,runP,p:scr.p,pulse,m:scr.m}},press(){want=1},set run(v){holdRun=v}};
 }

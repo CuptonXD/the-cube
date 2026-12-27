@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #tut.on~#task{opacity:0!important}
 .free #task{top:calc(max(6%,40px) + env(safe-area-inset-top,0px))}
 #ff{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:48px;height:44px;border-radius:12px;background:#1b1824aa;font-size:14px;padding:0;opacity:.7}
-.free #ff{display:none}
+.free #ff,.busy #ff{display:none}
 #jump,#act{position:fixed;right:calc(34px + env(safe-area-inset-right,0px));bottom:calc(36px + env(safe-area-inset-bottom,0px));width:96px;height:96px;min-height:0;padding:0;border-radius:50%;clip-path:none;background:#14121ab8;border:2px solid #f3e6cd88;color:#f3e6cd;font-size:23px;touch-action:none;animation:none}
 #jump{opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}.free #jump.on{opacity:.9;visibility:visible}#act{border-color:#f3e6cd;animation:beat 1s infinite alternate}#act:not([hidden])+#jump{display:none}
 #tut{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s}#tut.on{opacity:1}
@@ -1378,7 +1378,7 @@ function frame(){
   if(FL.on&&!top)for(let i=0;i<22;i++){const a=(i*.618+T*.02)%1*7,s=sin(i*4.1+T*.3)*a*.3,q=[FL.p[0]+FL.d[0]*a+FL.d[2]*s,FL.p[1]+FL.d[1]*a+sin(i*2.7+T*.4)*a*.25,FL.p[2]+FL.d[2]*a-FL.d[0]*s];halo(...q,.035,[1,.92,.78],.5)}
   gl.disable(gl.BLEND);gl.depthMask(true);finish()}
 let last=0,lag=0;
-function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){lag=raw>24?lag+1:max(0,lag-.5);if(lag>40&&GQ<2){if(scale>.5){scale=max(.5,scale*.84);lag=0}else if(GQ){GQ=0;scale=.8;lag=0;if(LINK)post('weak')}}}const n=fast&&!ctrl?5:1;for(let i=0;i<n;i++)update(dt);frame()}
+function loop(t){requestAnimationFrame(loop);const raw=t-last,dt=min(raw/1000||.016,.05);last=t;if(document.hidden||held)return;if(raw<400){lag=raw>24?lag+1:max(0,lag-.5);if(lag>40&&GQ<2){if(scale>.5){scale=max(.5,scale*.84);lag=0}else if(GQ){GQ=0;scale=.8;lag=0;if(LINK)post('weak')}}}const doing=ctrl||want===0||document.body.classList.contains('jobb');document.body.classList.toggle('busy',!!doing);const n=fast&&!doing?5:1;for(let i=0;i<n;i++)update(dt);frame()}
 const it=build();const go=()=>{const s=performance.now();let r;do r=it.next();while(!r.done&&performance.now()-s<40);if(!r.done)return setTimeout(go,0);{const a=W3(20,-.6,-.55),b=W3(40,0,1.6),c=W3(26,-.6,-.45);shot(a,b,c,b,40,1.0)}fade=.1;mode='title';$('start').disabled=false;$('start').textContent='Begin';if(LINK)post('ready');else if(!window.__hold)requestAnimationFrame(loop)};Promise.all([document.fonts?.ready,loadP()]).then(go,go);
 window.lab={update,frame,cam,A,pl,keys,FL,get st(){return+st.toFixed(2)},get s(){return{st:+st.toFixed(2),mode,T,want,ctrl,x:+pl.x.toFixed(1),z:+pl.z.toFixed(1),chase:+chase.toFixed(1),near:+near.toFixed(2)}},press(){want=1},get tut(){return[taught,tutN,$('tut').className]},hop(){jump=1},OB,boot,sound,mkSteps,ir:()=>echo.buffer,get steps(){return steps},get gas(){return gas}};
 }
