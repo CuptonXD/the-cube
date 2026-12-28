@@ -65,7 +65,7 @@ let saved=0;try{saved=Math.min(+localStorage.getItem('cube-part')||0,REAL-1)}cat
 let gfx='auto',weak=(navigator.deviceMemory||8)<=3;try{gfx=localStorage.getItem('cube-gfx')||'auto';weak=weak||localStorage.getItem('cube-weak')=='1'}catch(e){}
 const mode=()=>gfx=='auto'&&weak?'smooth':gfx,keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 /* edit mode, only for the maker: five quick taps on the title turn it on and off */
-let edit=0;try{edit=localStorage.getItem('cube-edit')=='1'}catch(e){}
+let edit=0;try{edit=localStorage.getItem('cube-edit')=='1'}catch(e){}if(/[?&]edit\b/.test(location.search)){edit=1;try{localStorage.setItem('cube-edit','1')}catch(e){}}
 let cur=-1,fr=null,ready=0,waiting=0,playing=0;
 
 /* ---- the cube on the menu: the same 24 x 24 pixels as in the game ---- */
@@ -100,7 +100,7 @@ const TX={auto:'The game chooses for your phone.',best:'Full picture, always. Fo
 const gfxDraw=()=>{for(const b of $('gfx').querySelectorAll('[data-g]'))b.setAttribute('aria-pressed',b.dataset.g==gfx);$('gfx').querySelector('p').textContent=TX[gfx];$('gn').textContent='Graphics'};
 $('set').onclick=()=>$('gfx').showModal();$('ok').onclick=()=>$('gfx').close();$('gfx').onclick=e=>{if(e.target==$('gfx'))$('gfx').close()};
 for(const b of $('gfx').querySelectorAll('[data-g]'))b.onclick=()=>{const was=mode();gfx=b.dataset.g;if(gfx=='auto'){weak=(navigator.deviceMemory||8)<=3;keep('cube-weak','0')}keep('cube-gfx',gfx);gfxDraw();if(mode()==was)return;if(playing)tell('gfx:'+mode());else if(cur>=0){const c=cur;load(c)}};
-{const h=document.querySelector('#top h1');let n=0,t0=0;h.style.touchAction='manipulation';const mark=()=>h.classList.toggle('ed',!!edit);mark();h.addEventListener('click',e=>{n=e.timeStamp-t0<700?n+1:1;t0=e.timeStamp;if(n<5)return;n=0;edit=edit?0:1;keep('cube-edit',edit?'1':'0');mark();draw();tell('edit'+(edit?1:0))})}
+{const h=document.querySelector('#top h1');let n=0,t0=0;h.style.touchAction='manipulation';const mark=()=>h.classList.toggle('ed',!!edit);mark();h.addEventListener('click',e=>{n=e.timeStamp-t0<1600?n+1:1;t0=e.timeStamp;if(n<5)return;n=0;edit=edit?0:1;keep('cube-edit',edit?'1':'0');mark();draw();tell('edit'+(edit?1:0))})}
 gfxDraw();draw();setTimeout(()=>{if(cur<0)load(saved)},400);
 window.shell={get s(){return{cur,ready,playing,saved,gfx:mode()}}};
 }
